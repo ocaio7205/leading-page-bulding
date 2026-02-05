@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Connect Friends | Official</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        
+        :root { 
+            --brand-gradient: linear-gradient(135deg, #2dd4bf 0%, #3b82f6 50%, #a855f7 100%); 
+            --friends-gradient: linear-gradient(to right, #3b82f6, #a855f7);
+        }
+
+        /* ESTILOS MODO NOTURNO */
+        body.dark-mode { background: #0f172a; color: #f1f5f9; }
+        body.dark-mode aside, body.dark-mode nav.lg\:hidden, body.dark-mode .mobile-header { 
+            background: #1e293b; border-color: #334155; 
+        }
+        body.dark-mode .bg-white { background-color: #1e293b !important; }
+        body.dark-mode .text-gray-800 { color: #f1f5f9 !important; }
+        body.dark-mode .bg-slate-50 { background-color: #0f172a !important; }
+
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background: #f8fafc; 
+            margin: 0; padding: 0; color: #1e293b;
+            transition: background 0.3s ease;
+        }
+        
+        .friends-text { background: var(--friends-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .gradient-bg { background: var(--brand-gradient); }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        
+        .active-link { 
+            background: rgba(59, 130, 246, 0.08) !important; 
+            color: #3b82f6 !important; 
+            position: relative;
+        }
+        .active-link::after {
+            content: ''; position: absolute; right: 0; top: 25%; height: 50%; width: 4px;
+            background: #3b82f6; border-radius: 4px 0 0 4px;
+        }
+
+        .nav-item { transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); margin: 0 12px; border-radius: 12px !important; }
+
+        @keyframes photoJoinLeft { from { transform: translateX(-150%) scale(0.5); opacity: 0; } to { transform: translateX(0) scale(1); opacity: 1; } }
+        @keyframes photoJoinRight { from { transform: translateX(150%) scale(0.5); opacity: 0; } to { transform: translateX(0) scale(1); opacity: 1; } }
+        
+        .run-photo-left { animation: photoJoinLeft 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+        .run-photo-right { animation: photoJoinRight 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+        
+        .photo-container-match { display: flex; align-items: center; justify-content: center; gap: 4px; position: relative; }
+        .match-photo-half { width: 140px; height: 240px; object-fit: cover; border: 4px solid white; transition: all 0.5s ease; z-index: 10; }
+        .left-half { border-radius: 100px 0 0 100px; }
+        .right-half { border-radius: 0 100px 100px 0; }
+
+        /* INFINITO MELHORADO (NEON AURA) */
+        @keyframes infinityGlow {
+            0% { transform: translate(-50%, -50%) rotate(0deg) scale(1); opacity: 0.3; filter: drop-shadow(0 0 10px #3b82f6); }
+            50% { transform: translate(-50%, -50%) rotate(180deg) scale(1.05); opacity: 0.6; filter: drop-shadow(0 0 25px #a855f7); }
+            100% { transform: translate(-50%, -50%) rotate(360deg) scale(1); opacity: 0.3; filter: drop-shadow(0 0 10px #3b82f6); }
+        }
+        .infinity-loader {
+            position: absolute; top: 52%; left: 50%; width: 420px; height: 420px;
+            z-index: 5; pointer-events: none; animation: infinityGlow 6s linear infinite;
+        }
+        .infinity-path {
+            stroke-dasharray: 100;
+            animation: dash 3s linear infinite;
+        }
+        @keyframes dash { to { stroke-dashoffset: -200; } }
+
+        /* ESTILO PARA O PERFIL DETALHADO */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="overflow-hidden">
+
+    <header class="lg:hidden mobile-header fixed top-0 w-full bg-white/80 backdrop-blur-md border-b border-slate-100 z-[100] px-6 py-4 flex justify-between items-center">
+        <h1 class="font-extrabold italic friends-text text-xl">Connect Friends</h1>
+        <button onclick="toggleDarkMode()" class="w-10 h-10 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center text-lg transition-all active:scale-90">
+            <i class="fa-solid fa-moon text-slate-600" id="dark-icon-mobile"></i>
+        </button>
+    </header>
+
+    <div class="flex h-screen w-screen">
+        <aside class="hidden lg:flex flex-col w-72 bg-white border-r border-slate-100 py-10 justify-between shrink-0 z-10 shadow-sm">
+            <div class="space-y-10">
+                <div class="flex items-center justify-between px-8">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 flex-shrink-0 flex items-center justify-center">
+                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+                                <defs>
+                                    <linearGradient id="logoInfinito" x1="0%" y1="0%" x2="100%" y2="0%">
+                                        <stop offset="0%" style="stop-color:#2dd4bf" /> 
+                                        <stop offset="50%" style="stop-color:#3b82f6" /> 
+                                        <stop offset="100%" style="stop-color:#a855f7" /> 
+                                    </linearGradient>
+                                </defs>
+                                <path d="M18 7C16.2 7 14.5 8.5 12 11C9.5 8.5 7.8 7 6 7C3.5 7 2 9 2 12C2 15 3.5 17 6 17C7.8 17 9.5 15.5 12 13C14.5 15.5 16.2 17 18 17C20.5 17 22 15 22 12C22 9 20.5 7 18 7Z" 
+                                    stroke="url(#logoInfinito)" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                        <h1 class="font-extrabold flex flex-col leading-tight">
+                            <span class="text-slate-400 text-[10px] uppercase tracking-[0.3em]">Connect</span>
+                            <span class="text-2xl italic friends-text">Friends</span>
+                        </h1>
+                    </div>
+                    <button onclick="toggleDarkMode()" class="text-slate-400 hover:text-blue-500 transition-colors">
+                        <i class="fa-solid fa-moon text-xl" id="dark-icon-pc"></i>
+                    </button>
+                </div>
+
+                <nav class="flex flex-col gap-1">
+                    <button onclick="loadPage('inicio', this)" class="nav-item flex items-center gap-4 px-6 py-4 text-base font-bold text-gray-800 active-link">
+                        <i class="fa-solid fa-house"></i> Início
+                    </button>
+                    <button onclick="loadPage('explorar', this)" class="nav-item flex items-center gap-4 px-6 py-4 text-base font-bold text-slate-400">
+                        <i class="fa-solid fa-compass"></i> Explorar
+                    </button>
+                    <button onclick="loadPage('likes', this)" class="nav-item flex items-center gap-4 px-6 py-4 text-base font-bold text-slate-400">
+                        <i class="fa-solid fa-heart"></i> Curtidas
+                        <span class="ml-auto bg-amber-400 text-[8px] text-white px-2 py-0.5 rounded-full font-black">PRO</span>
+                    </button>
+                    <button onclick="loadPage('chat', this)" class="nav-item flex items-center gap-4 px-6 py-4 text-base font-bold text-slate-400">
+                        <i class="fa-solid fa-message"></i> Chat
+                    </button>
+                    <button onclick="loadPage('perfil', this)" class="nav-item flex items-center gap-4 px-6 py-4 text-base font-bold text-slate-400">
+                        <i class="fa-solid fa-user"></i> Perfil
+                    </button>
+                </nav>
+            </div>
+            
+            <div class="px-6 space-y-3">
+                <button id="btn-sair-voltar" onclick="window.location.href='capa.html'" class="w-full py-3 bg-slate-50 text-slate-400 rounded-2xl font-bold text-xs hover:bg-red-50 hover:text-red-500 transition-all flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-right-from-bracket"></i> SAIR
+                </button>
+                <button class="w-full py-4 gradient-bg text-white rounded-2xl font-extrabold text-sm shadow-lg hover:scale-[1.02] active:scale-95 transition-all">NOVO POST</button>
+            </div>
+        </aside>
+
+        <main class="flex-1 relative overflow-hidden flex flex-col pt-16 lg:pt-0">
+            <div id="main-content" class="flex-1 overflow-y-auto no-scrollbar pb-24 lg:pb-0"></div>
+
+            <nav class="lg:hidden fixed bottom-0 w-full bg-white/90 backdrop-blur-xl border-t border-slate-100 flex justify-around py-4 z-50 rounded-t-3xl shadow-2xl">
+                <button onclick="loadPage('inicio', this)" class="nav-item p-3 text-blue-500 active-link"><i class="fa-solid fa-house"></i></button>
+                <button onclick="loadPage('explorar', this)" class="nav-item p-3 text-slate-400"><i class="fa-solid fa-compass"></i></button>
+                <button onclick="loadPage('likes', this)" class="nav-item p-3 text-slate-400 relative">
+                    <i class="fa-solid fa-heart"></i>
+                    <span class="absolute top-2 right-2 w-2 h-2 bg-amber-400 rounded-full border border-white"></span>
+                </button>
+                <button onclick="loadPage('chat', this)" class="nav-item p-3 text-slate-400"><i class="fa-solid fa-message"></i></button>
+                <button onclick="loadPage('perfil', this)" class="nav-item p-3 text-slate-400"><i class="fa-solid fa-user"></i></button>
+            </nav>
+        </main>
+    </div>
+
+    <div id="match-screen" class="fixed inset-0 z-[200] hidden flex flex-col items-center justify-center bg-slate-950/98 backdrop-blur-3xl px-6">
+        <div class="infinity-loader">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+                <path class="infinity-path" d="M18 7C16.2 7 14.5 8.5 12 11C9.5 8.5 7.8 7 6 7C3.5 7 2 9 2 12C2 15 3.5 17 6 17C7.8 17 9.5 15.5 12 13C14.5 15.5 16.2 17 18 17C20.5 17 22 15 22 12C22 9 20.5 7 18 7Z" 
+                    stroke="url(#logoInfinito)" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+            </svg>
+        </div>
+        <h1 class="text-5xl lg:text-8xl font-black italic friends-text z-10 drop-shadow-[0_0_15px_rgba(59,130,246,0.5)]">Conectados</h1>
+        <div class="photo-container-match my-12 z-10">
+            <img id="match-my-photo" src="https://i.pravatar.cc/150?u=me" class="match-photo-half left-half shadow-2xl border-white/20">
+            <img id="match-their-photo" src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=400" class="match-photo-half right-half shadow-2xl border-white/20">
+            <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                <div class="w-6 h-6 bg-white rounded-full blur-md animate-ping"></div>
+            </div>
+        </div>
+        <div class="flex flex-col gap-5 z-10 w-full max-w-xs">
+            <button onclick="closeMatch()" class="py-4 bg-gradient-to-r from-teal-400 via-blue-500 to-purple-600 text-white rounded-2xl font-black shadow-[0_10px_30px_rgba(59,130,246,0.4)] hover:scale-105 active:scale-95 transition-all uppercase tracking-widest text-sm">Enviar Mensagem</button>
+            <button onclick="closeMatch()" class="text-slate-400 font-bold hover:text-white transition-all uppercase tracking-tighter text-xs">Continuar</button>
+        </div>
+    </div>
+
+    <div id="profile-sheet" class="fixed inset-0 z-[250] hidden items-end">
+        <div class="absolute inset-0 bg-black/40 backdrop-blur-sm" onclick="closeProfileSheet()"></div>
+        <div id="sheet-content" class="relative bg-white dark:bg-slate-900 w-full max-h-[85vh] rounded-t-[3rem] overflow-y-auto transform translate-y-full transition-transform duration-500 ease-out shadow-2xl">
+            <div class="w-12 h-1.5 bg-slate-300 dark:bg-slate-700 rounded-full mx-auto my-4" onclick="closeProfileSheet()"></div>
+            <div class="p-8">
+                <div class="flex justify-between items-start mb-6">
+                    <div>
+                        <h2 id="sheet-name" class="text-3xl font-black text-slate-800 dark:text-white italic">Marina, 23</h2>
+                        <p id="sheet-job" class="text-blue-500 font-bold tracking-wide uppercase text-xs mt-1">Design UI/UX</p>
+                    </div>
+                    <button onclick="closeProfileSheet()" class="w-10 h-10 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center text-slate-500"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="space-y-6">
+                    <div>
+                        <h4 class="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">Sobre</h4>
+                        <p id="sheet-bio" class="text-slate-600 dark:text-slate-400 leading-relaxed font-medium">Apaixonada por fotografia e trilhas.</p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-slate-50 dark:bg-slate-800/50 p-4 rounded-2xl">
+                            <i class="fa-solid fa-location-dot text-blue-500 mb-2"></i>
+                            <p class="text-[9px] uppercase font-black text-slate-400">Distância</p>
+                            <p id="sheet-dist" class="font-bold text-sm text-slate-700 dark:text-slate-200">A 2km de você</p>
+                        </div>
+                        <div class="bg-slate-50 dark:bg-slate-800/50 p-4 rounded-2xl">
+                            <i class="fa-solid fa-heart text-pink-500 mb-2"></i>
+                            <p class="text-[9px] uppercase font-black text-slate-400">Objetivo</p>
+                            <p class="font-bold text-sm text-slate-700 dark:text-slate-200">Amizade</p>
+                        </div>
+                    </div>
+                </div>
+                <button onclick="closeProfileSheet(); triggerMatch()" class="w-full mt-10 py-5 gradient-bg text-white rounded-[2rem] font-black shadow-xl hover:scale-[1.02] active:scale-95 transition-all uppercase tracking-widest">Conectar Agora</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="premium-modal" class="fixed inset-0 z-[300] hidden items-center justify-center px-4">
+        <div class="absolute inset-0 bg-slate-950/60 backdrop-blur-md" onclick="closePremium()"></div>
+        <div class="relative bg-white dark:bg-slate-900 w-full max-w-md rounded-[3rem] overflow-hidden shadow-2xl transform transition-all scale-95 opacity-0" id="modal-content">
+            <div class="gradient-bg p-8 text-center text-white relative">
+                <div class="w-16 h-16 bg-white/20 backdrop-blur-lg rounded-2xl mx-auto mb-4 flex items-center justify-center text-3xl shadow-xl">
+                    <i class="fa-solid fa-crown text-yellow-300"></i>
+                </div>
+                <h4 class="text-2xl font-black tracking-tight">Connect Gold</h4>
+                <p class="text-white/80 text-[10px] font-bold uppercase tracking-widest mt-1">Para liberar: <span id="feature-name"></span></p>
+            </div>
+            <div class="p-8">
+                <div class="space-y-4 mb-8">
+                    <div class="flex items-center gap-4">
+                        <div class="w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-500/20 flex items-center justify-center text-blue-500"><i class="fa-solid fa-check text-xs"></i></div>
+                        <div><p class="text-sm font-bold text-slate-700 dark:text-slate-200">Curtidas Ilimitadas</p><p class="text-[10px] text-slate-400">Sem limites diários</p></div>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="w-8 h-8 rounded-full bg-purple-100 dark:bg-purple-500/20 flex items-center justify-center text-purple-500"><i class="fa-solid fa-message text-xs"></i></div>
+                        <div><p class="text-sm font-bold text-slate-700 dark:text-slate-200">Mensagens Diretas</p><p class="text-[10px] text-slate-400">Pule a fila do match</p></div>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="w-8 h-8 rounded-full bg-amber-100 dark:bg-amber-500/20 flex items-center justify-center text-amber-500"><i class="fa-solid fa-star text-xs"></i></div>
+                        <div><p class="text-sm font-bold text-slate-700 dark:text-slate-200">Ver quem te curtiu</p><p class="text-[10px] text-slate-400">Saiba antes de dar o swipe</p></div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4 mb-8">
+                    <label class="relative cursor-pointer">
+                        <input type="radio" name="plan" class="peer hidden" checked>
+                        <div class="p-4 rounded-2xl border-2 border-slate-100 dark:border-slate-800 peer-checked:border-blue-500 peer-checked:bg-blue-50 dark:peer-checked:bg-blue-500/10 transition-all text-center">
+                            <p class="text-[10px] font-black text-slate-400 uppercase mb-1">Mensal</p>
+                            <p class="text-xl font-black text-slate-800 dark:text-white">R$ 19,90</p>
+                        </div>
+                    </label>
+                    <label class="relative cursor-pointer">
+                        <input type="radio" name="plan" class="peer hidden">
+                        <div class="p-4 rounded-2xl border-2 border-slate-100 dark:border-slate-800 peer-checked:border-blue-500 peer-checked:bg-blue-50 dark:peer-checked:bg-blue-500/10 transition-all text-center">
+                            <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-amber-400 text-white text-[8px] font-black px-2 py-1 rounded-full uppercase">Melhor Valor</div>
+                            <p class="text-[10px] font-black text-slate-400 uppercase mb-1">Anual</p>
+                            <p class="text-xl font-black text-slate-800 dark:text-white">R$ 199,90</p>
+                            <p class="text-[8px] text-slate-500">/ano</p>
+                        </div>
+                    </label>
+                </div>
+                <button class="w-full py-4 gradient-bg text-white font-black rounded-2xl shadow-xl hover:scale-[1.02] active:scale-95 transition-all mb-4 uppercase text-xs tracking-widest">ASSINAR AGORA</button>
+                <button onclick="closePremium()" class="w-full text-slate-400 text-[10px] font-bold uppercase tracking-widest hover:text-slate-600">Não, prefiro a versão limitada</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-perfil-detalhado" class="fixed inset-0 z-[350] hidden items-center justify-center bg-slate-950/90 backdrop-blur-lg px-4">
+        <div class="absolute inset-0" onclick="fecharPerfilDetalhado()"></div>
+        <div class="relative bg-[#0f172a] w-full max-w-[420px] h-[85vh] rounded-[3rem] overflow-y-auto no-scrollbar shadow-2xl border border-slate-800 transform transition-all">
+            
+            <div class="absolute top-6 left-6 right-6 z-50 flex justify-between items-center">
+                <div class="relative">
+                    <button onclick="toggleMenuDenuncia()" class="w-10 h-10 bg-black/40 backdrop-blur-md text-white rounded-full flex items-center justify-center border border-white/10">
+                        <i class="fa-solid fa-ellipsis-vertical"></i>
+                    </button>
+                    <div id="menu-denuncia" class="hidden absolute top-12 left-0 w-48 bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden">
+                        <button onclick="denunciarUsuario()" class="w-full p-4 text-left text-[10px] font-black uppercase tracking-widest text-slate-300 hover:bg-slate-800 transition flex items-center gap-3">
+                            <i class="fa-solid fa-flag text-amber-500"></i> Denunciar
+                        </button>
+                        <div class="h-[1px] bg-slate-800"></div>
+                        <button onclick="bloquearUsuario()" class="w-full p-4 text-left text-[10px] font-black uppercase tracking-widest text-red-500 hover:bg-red-500/10 transition flex items-center gap-3">
+                            <i class="fa-solid fa-ban"></i> Bloquear
+                        </button>
+                    </div>
+                </div>
+
+                <button onclick="fecharPerfilDetalhado()" class="w-10 h-10 bg-black/40 backdrop-blur-md text-white rounded-full flex items-center justify-center border border-white/10">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="relative w-full aspect-[3/4]">
+                <img id="detalhe-foto" src="" class="w-full h-full object-cover">
+                <div class="absolute bottom-0 left-0 w-full p-8 bg-gradient-to-t from-[#0f172a] via-transparent to-transparent">
+                    <h2 class="text-white text-4xl font-black italic flex items-center gap-2">
+                        <span id="detalhe-nome"></span>, <span id="detalhe-idade"></span>
+                        <i class="fa-solid fa-circle-check text-blue-500 text-xl"></i>
+                    </h2>
+                </div>
+            </div>
+            <div class="p-8 space-y-8">
+                <div class="space-y-3">
+                    <h4 class="text-[10px] font-black uppercase tracking-[0.3em] text-blue-500">Sobre mim</h4>
+                    <p id="detalhe-bio" class="text-slate-300 text-lg leading-relaxed font-medium"></p>
+                </div>
+                <div class="h-[1px] bg-slate-800 w-full"></div>
+                <div class="space-y-5">
+                    <div class="flex items-center gap-4 text-slate-300 font-bold">
+                        <i class="fa-solid fa-location-dot text-blue-500 w-5"></i>
+                        <span id="detalhe-distancia" class="text-sm"></span>
+                    </div>
+                    <div class="flex items-center gap-4 text-slate-300 font-bold">
+                        <i class="fa-solid fa-ruler-vertical text-blue-500 w-5"></i>
+                        <span id="detalhe-altura" class="text-sm"></span>
+                    </div>
+                    <div class="flex items-center gap-4 text-slate-300 font-bold">
+                        <i class="fa-solid fa-graduation-cap text-blue-500 w-5"></i>
+                        <span id="detalhe-estudos" class="text-sm"></span>
+                    </div>
+                </div>
+                <button onclick="fecharPerfilDetalhado()" class="w-full py-5 gradient-bg text-white rounded-[2rem] font-black uppercase tracking-widest text-xs shadow-lg shadow-blue-500/20">Mandar Mensagem</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- BANCO DE DADOS DE USUÁRIOS PARA O MODAL ---
+        const usuariosDB = {
+            "Beatriz": {
+                idade: 24,
+                bio: "Amante de café, trilhas e boas conversas. Vamos tomar um vinho?",
+                distancia: "a 5 quilômetros daqui",
+                altura: "168 cm",
+                estudos: "Arquitetura - USP",
+                foto: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=400"
+            },
+            "Caio": {
+                idade: 28,
+                bio: "Apaixonado por tecnologia e crossfit. Buscando alguém para dividir momentos.",
+                distancia: "a 12 quilômetros daqui",
+                altura: "185 cm",
+                estudos: "Engenharia de Software",
+                foto: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400"
+            }
+        };
+
+        // FUNÇÃO PARA GARANTIR QUE OS DADOS SEJAM INJETADOS APÓS O CARREGAMENTO DA PÁGINA
+        function injectUserData() {
+            const nomeSalvo = localStorage.getItem('userName');
+            const idadeSalva = localStorage.getItem('userIdade');
+            const fotoSalva = localStorage.getItem('userPhoto');
+
+            const nameEl = document.getElementById('profile-name');
+            if (nameEl && nomeSalvo) { nameEl.innerText = nomeSalvo; }
+
+            const bioEl = document.getElementById('profile-bio');
+            if (bioEl && idadeSalva) {
+                const bioTexto = localStorage.getItem('userBio') || "Bem-vindo ao meu perfil!";
+                bioEl.innerHTML = `<b>${idadeSalva} anos</b><br>✨ ${bioTexto}`;
+            }
+
+            const imgEl = document.getElementById('foto-preview');
+            if (imgEl && fotoSalva) { imgEl.src = fotoSalva; }
+
+            const matchMyPhoto = document.getElementById('match-my-photo');
+            if (matchMyPhoto && fotoSalva) { matchMyPhoto.src = fotoSalva; }
+        }
+
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            const iconMobile = document.getElementById('dark-icon-mobile');
+            const iconPc = document.getElementById('dark-icon-pc');
+            const isDark = document.body.classList.contains('dark-mode');
+            [iconMobile, iconPc].forEach(icon => {
+                if(icon) {
+                    if(isDark) { icon.classList.replace('fa-moon', 'fa-sun'); }
+                    else { icon.classList.replace('fa-sun', 'fa-moon'); }
+                }
+            });
+        }
+
+        window.loadPage = async function(pageName, element) {
+            const container = document.getElementById('main-content');
+            container.style.opacity = '0.5';
+            try {
+                const response = await fetch(`${pageName}.html`);
+                const html = await response.text();
+                setTimeout(() => {
+                    container.innerHTML = html;
+                    container.style.opacity = '1';
+                    
+                    const scripts = container.querySelectorAll('script');
+                    scripts.forEach(oldScript => {
+                        const newScript = document.createElement('script');
+                        Array.from(oldScript.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value));
+                        newScript.appendChild(document.createTextNode(oldScript.innerHTML));
+                        oldScript.parentNode.replaceChild(newScript, oldScript);
+                    });
+
+                    injectUserData();
+
+                    document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('active-link', 'text-blue-500'));
+                    if (element) element.classList.add('active-link', 'text-blue-500');
+                }, 100);
+            } catch (e) { 
+                container.innerHTML = `<div class="p-10 text-center text-slate-400">Erro ao carregar página.</div>`;
+            }
+        }
+
+        function triggerMatch() {
+            const matchScreen = document.getElementById('match-screen');
+            const myPhoto = document.getElementById('match-my-photo');
+            const theirPhoto = document.getElementById('match-their-photo');
+            const currentImg = document.getElementById('profile-img');
+            
+            const fotoSalva = localStorage.getItem('userPhoto');
+            if(fotoSalva) myPhoto.src = fotoSalva;
+            if(currentImg) theirPhoto.src = currentImg.src;
+
+            matchScreen.classList.remove('hidden');
+            matchScreen.classList.add('flex');
+            myPhoto.classList.add('run-photo-left');
+            theirPhoto.classList.add('run-photo-right');
+        }
+
+        function closeMatch() {
+            const matchScreen = document.getElementById('match-screen');
+            matchScreen.classList.add('hidden');
+            matchScreen.classList.remove('flex');
+        }
+
+        function openPremium(feature) {
+            document.getElementById('feature-name').innerText = feature;
+            const modal = document.getElementById('premium-modal');
+            const content = document.getElementById('modal-content');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => {
+                content.classList.remove('scale-95', 'opacity-0');
+                content.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+        function closePremium() {
+            const content = document.getElementById('modal-content');
+            content.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                document.getElementById('premium-modal').classList.add('hidden');
+            }, 300);
+        }
+
+        function openProfileSheet() {
+            const name = document.getElementById('profile-name');
+            if(!name) return; 
+
+            document.getElementById('sheet-name').innerText = name.innerText;
+            document.getElementById('sheet-bio').innerText = document.getElementById('profile-bio').innerText;
+            document.getElementById('sheet-dist').innerText = document.getElementById('profile-dist').innerText;
+            document.getElementById('sheet-job').innerText = document.getElementById('profile-job').innerText;
+
+            const sheet = document.getElementById('profile-sheet');
+            const content = document.getElementById('sheet-content');
+            sheet.classList.remove('hidden');
+            sheet.classList.add('flex');
+            setTimeout(() => { content.style.transform = "translateY(0)"; }, 10);
+        }
+
+        function closeProfileSheet() {
+            const content = document.getElementById('sheet-content');
+            content.style.transform = "translateY(100%)";
+            setTimeout(() => {
+                document.getElementById('profile-sheet').classList.add('hidden');
+            }, 500);
+        }
+
+        // --- NOVAS FUNÇÕES DE INTEGRAÇÃO ---
+
+        window.abrirPerfilDetalhado = function(nome) {
+            const user = usuariosDB[nome];
+            if(!user) return;
+            document.getElementById('detalhe-nome').innerText = nome;
+            document.getElementById('detalhe-idade').innerText = user.idade;
+            document.getElementById('detalhe-bio').innerText = user.bio;
+            document.getElementById('detalhe-distancia').innerText = user.distancia;
+            document.getElementById('detalhe-altura').innerText = user.altura;
+            document.getElementById('detalhe-estudos').innerText = user.estudos;
+            document.getElementById('detalhe-foto').src = user.foto;
+            const modal = document.getElementById('modal-perfil-detalhado');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.fecharPerfilDetalhado = function() {
+            document.getElementById('modal-perfil-detalhado').classList.add('hidden');
+            document.getElementById('menu-denuncia').classList.add('hidden');
+        };
+
+        // FUNÇÕES DE BLOQUEIO E DENÚNCIA
+        window.toggleMenuDenuncia = function() {
+            const menu = document.getElementById('menu-denuncia');
+            menu.classList.toggle('hidden');
+        }
+
+        window.denunciarUsuario = function() {
+            const nome = document.getElementById('detalhe-nome').innerText;
+            alert(`O perfil de ${nome} foi enviado para análise. Obrigado por ajudar a manter a comunidade segura!`);
+            toggleMenuDenuncia();
+            fecharPerfilDetalhado();
+        }
+
+        window.bloquearUsuario = function() {
+            const nome = document.getElementById('detalhe-nome').innerText;
+            if(confirm(`Tem certeza que deseja bloquear ${nome}? Vocês não poderão mais ver o perfil um do outro.`)) {
+                alert(`${nome} foi bloqueado(a) com sucesso.`);
+                fecharPerfilDetalhado();
+                // Opcional: recarregar a página para limpar o estado visual
+                window.location.reload();
+            }
+        }
+
+        // ESSA FUNÇÃO DEVE SER CHAMADA NAS PÁGINAS FILHAS (chat.html)
+        window.mostrarChatApenasSeClicar = function(nome) {
+            const chatMain = document.getElementById('active-chat');
+            if(chatMain) {
+                chatMain.classList.remove('hidden');
+                chatMain.classList.add('flex');
+            }
+            // Torna o header clicável para ver o perfil
+            const header = document.querySelector('#active-chat header, #active-chat .chat-header-info');
+            if(header) {
+                header.onclick = () => window.abrirPerfilDetalhado(nome);
+                header.style.cursor = "pointer";
+            }
+        };
+
+        window.onload = () => {
+            window.loadPage('inicio', document.querySelector('aside .nav-item'));
+            if (localStorage.getItem('darkMode') === 'enabled') toggleDarkMode();
+        };
+    </script>
+</body>
+</html>

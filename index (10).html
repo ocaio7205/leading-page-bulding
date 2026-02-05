@@ -1,0 +1,214 @@
+<div class="fade-in h-full flex bg-[#0f172a] dark-chat-bg lg:p-4 gap-4" style="height: 100vh;">
+    
+    <aside id="inbox-list" class="w-full lg:w-96 bg-[#1e293b] flex flex-col lg:rounded-3xl shadow-sm border border-slate-800 overflow-hidden shrink-0">
+        <div class="p-6 border-b border-slate-800">
+            <h2 class="text-2xl font-black text-white tracking-tight">Mensagens</h2>
+        </div>
+
+        <div class="p-4 border-b border-slate-800 bg-[#0f172a]/50">
+            <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-3 px-2">Novos Connects</p>
+            <div id="carrossel-matches" class="flex gap-4 overflow-x-auto no-scrollbar pb-2 px-2">
+                <div onclick="abrirCheckout()" class="flex-shrink-0 flex flex-col items-center gap-1 cursor-pointer group">
+                    <div class="w-16 h-16 rounded-full p-1 border-2 border-amber-400 bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center relative overflow-hidden active:scale-95 transition">
+                        <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100" class="absolute inset-0 w-full h-full object-cover blur-sm opacity-40">
+                        <span class="relative z-10 text-white font-black text-xs shadow-sm">99+</span>
+                        <div class="absolute inset-0 bg-black/10"></div>
+                    </div>
+                    <span class="text-[10px] font-black text-amber-500 uppercase tracking-tighter">Curtidas</span>
+                </div>
+                <div onclick="window.abrirChatUnico('Beatriz', 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=400'); window.parent.mostrarChatApenasSeClicar('Beatriz')" class="flex-shrink-0 flex flex-col items-center gap-1 cursor-pointer">
+                    <div class="w-16 h-16 rounded-full p-1 border-2 border-pink-500"><img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=400" class="w-full h-full rounded-full object-cover"></div>
+                    <span class="text-[11px] font-bold text-slate-300">Beatriz</span>
+                </div>
+                <div onclick="window.abrirChatUnico('Caio', 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400'); window.parent.mostrarChatApenasSeClicar('Caio')" class="flex-shrink-0 flex flex-col items-center gap-1 cursor-pointer">
+                    <div class="w-16 h-16 rounded-full p-1 border-2 border-pink-500"><img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400" class="w-full h-full rounded-full object-cover"></div>
+                    <span class="text-[11px] font-bold text-slate-300">Caio</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="container-lista-chats" class="flex-1 overflow-y-auto no-scrollbar"></div>
+    </aside>
+
+    <main id="active-chat" class="hidden flex-1 flex-col bg-[#1e293b] lg:rounded-3xl shadow-sm border border-slate-800 overflow-hidden relative">
+        <div onclick="window.parent.abrirPerfilDetalhado(chatAtivoId)" class="p-5 border-b border-slate-800 flex items-center justify-between bg-[#1e293b]/90 backdrop-blur-md z-10 cursor-pointer hover:bg-slate-800/50 transition">
+            <div class="flex items-center gap-4">
+                <button onclick="event.stopPropagation(); window.voltarParaListaChat()" class="lg:hidden p-2 text-slate-400"><i class="fa-solid fa-chevron-left"></i></button>
+                <img id="header-foto-chat" src="" class="w-10 h-10 rounded-full object-cover border-2 border-slate-700">
+                <div>
+                    <h3 id="header-nome-chat" class="font-bold text-white leading-tight"></h3>
+                    <p class="text-[10px] font-bold text-green-500 uppercase tracking-widest">Online</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="lista-mensagens-chat" class="flex-1 overflow-y-auto p-6 space-y-4 no-scrollbar bg-[#0f172a]"></div>
+
+        <div class="p-4 bg-[#1e293b] border-t border-slate-800 relative">
+            <div class="flex items-center gap-3">
+                <div class="relative">
+                    <button onclick="toggleMenuFoto()" class="text-slate-400 hover:text-white transition p-2">
+                        <i class="fa-solid fa-camera text-xl"></i>
+                    </button>
+                    <div id="menu-foto" class="hidden absolute bottom-full left-0 mb-4 w-52 bg-[#1e293b] border border-slate-700 rounded-2xl shadow-2xl overflow-hidden z-[100]">
+                        <button onclick="document.getElementById('input-file-foto').click(); toggleMenuFoto()" class="w-full flex items-center gap-3 p-4 hover:bg-slate-800 transition text-left">
+                            <i class="fa-solid fa-image text-blue-400"></i>
+                            <span class="text-xs font-bold text-slate-200">Foto Normal</span>
+                        </button>
+                        <div class="h-[1px] bg-slate-800"></div>
+                        <button onclick="document.getElementById('input-file-temp').click(); toggleMenuFoto()" class="w-full flex items-center gap-3 p-4 hover:bg-slate-800 transition text-left">
+                            <i class="fa-solid fa-bolt text-amber-400"></i>
+                            <span class="text-xs font-bold text-slate-200">Visualização Única</span>
+                        </button>
+                    </div>
+                </div>
+                <input type="text" id="input-chat-texto" placeholder="Sua mensagem..." class="flex-1 bg-[#0f172a] text-white border-none rounded-2xl py-3 px-5 text-sm outline-none">
+                <button onclick="window.enviarMensagemTexto()" class="w-12 h-12 bg-blue-600 text-white rounded-full flex items-center justify-center shadow-lg hover:bg-blue-500 transition">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+                <input type="file" id="input-file-foto" class="hidden" accept="image/*" onchange="processarImagem(event, 'normal')">
+                <input type="file" id="input-file-temp" class="hidden" accept="image/*" onchange="processarImagem(event, 'temp')">
+            </div>
+        </div>
+    </main>
+</div>
+
+<div id="modal-checkout" class="hidden fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="relative w-full max-w-[400px] bg-[#1e293b] rounded-[2.5rem] overflow-hidden shadow-2xl border border-slate-700">
+        <div class="w-full bg-gradient-to-b from-cyan-500 to-blue-600 p-10 flex flex-col items-center text-center">
+            <div class="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center mb-4 border border-white/30 backdrop-blur-md">
+                <i class="fa-solid fa-crown text-yellow-400 text-3xl"></i>
+            </div>
+            <h2 class="text-white text-3xl font-black tracking-tight">Connect Gold</h2>
+            <p class="text-white/80 text-[10px] font-bold uppercase tracking-widest mt-1">Para liberar: Ver Curtidas</p>
+        </div>
+        <div class="p-8 space-y-5 text-slate-200">
+            <div class="flex items-center gap-4">
+                <div class="w-6 h-6 rounded-full bg-blue-500/20 flex items-center justify-center"><i class="fa-solid fa-check text-[10px] text-blue-400"></i></div>
+                <div><p class="font-bold text-sm">Curtidas Ilimitadas</p><p class="text-slate-400 text-[10px]">Sem limites diários</p></div>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="w-6 h-6 rounded-full bg-amber-500/20 flex items-center justify-center"><i class="fa-solid fa-star text-[10px] text-amber-400"></i></div>
+                <div><p class="font-bold text-sm">Ver quem te curtiu</p><p class="text-slate-400 text-[10px]">Saiba antes de dar o swipe</p></div>
+            </div>
+        </div>
+        <div class="px-8 grid grid-cols-2 gap-4 mb-8 pt-4">
+            <div id="plan-mensal" onclick="selecionarPlano('mensal')" class="border-2 border-slate-700 rounded-3xl p-4 cursor-pointer text-center">
+                <p class="text-slate-400 text-[10px] font-bold uppercase">Mensal</p>
+                <p class="text-white font-black text-lg">R$ 19,90</p>
+            </div>
+            <div id="plan-anual" onclick="selecionarPlano('anual')" class="relative border-2 border-cyan-400 bg-cyan-400/10 rounded-3xl p-4 cursor-pointer text-center">
+                <div class="absolute -top-4 left-1/2 -translate-x-1/2 bg-yellow-400 text-yellow-950 text-[8px] font-black px-3 py-1 rounded-full uppercase shadow-md border border-yellow-200 z-10 whitespace-nowrap">Melhor Valor</div>
+                <p class="text-slate-400 text-[10px] font-bold uppercase">Anual</p>
+                <p class="text-white font-black text-lg">R$ 199,90</p>
+            </div>
+        </div>
+        <div class="px-8 pb-10 flex flex-col gap-4">
+            <button onclick="window.location.href='https://pay.seulink.com'" class="w-full py-4 bg-gradient-to-r from-cyan-400 to-blue-400 text-[#1e293b] font-black rounded-2xl uppercase text-xs tracking-widest shadow-lg active:scale-95 transition">Assinar Agora</button>
+            <button onclick="fecharCheckout()" class="text-slate-500 text-[10px] font-bold uppercase tracking-widest hover:text-white transition">Não, prefiro a versão limitada</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let chatAtivoId = "";
+    let fotoAtiva = "";
+
+    function toggleMenuFoto() { document.getElementById('menu-foto').classList.toggle('hidden'); }
+    
+    function abrirCheckout() { document.getElementById('modal-checkout').classList.remove('hidden'); }
+    function fecharCheckout() { document.getElementById('modal-checkout').classList.add('hidden'); }
+    
+    window.abrirChatUnico = function(nome, foto) {
+        chatAtivoId = nome; 
+        fotoAtiva = foto;
+        
+        const chatElement = document.getElementById('active-chat');
+        chatElement.classList.remove('hidden');
+        chatElement.classList.add('flex'); 
+
+        document.getElementById('header-nome-chat').innerText = nome;
+        document.getElementById('header-foto-chat').src = foto;
+        document.getElementById('lista-mensagens-chat').innerHTML = "";
+        
+        carregarHistorico(nome);
+        
+        if (window.innerWidth < 1024) {
+            document.getElementById('inbox-list').classList.add('hidden');
+        }
+    };
+
+    window.voltarParaListaChat = function() {
+        document.getElementById('inbox-list').classList.remove('hidden');
+        document.getElementById('active-chat').classList.add('hidden');
+        document.getElementById('active-chat').classList.remove('flex');
+    };
+
+    window.enviarMensagemTexto = function() {
+        const input = document.getElementById('input-chat-texto');
+        if (!input.value.trim() || !chatAtivoId) return;
+        verificarCriarCardLista(chatAtivoId, fotoAtiva);
+        renderizarMensagem(input.value, 'eu', 'texto');
+        salvarMensagem(chatAtivoId, input.value, 'eu', 'texto');
+        atualizarUltimaMensagemLista(chatAtivoId, input.value);
+        input.value = "";
+    };
+
+    function verificarCriarCardLista(nome, foto) {
+        const idCard = `msg-lista-${nome}`;
+        if (!document.getElementById(idCard)) {
+            const container = document.getElementById('container-lista-chats');
+            const novoCard = document.createElement('div');
+            // INTEGRAÇÃO: Clique na lista também dispara a lógica de aparecer/perfil
+            novoCard.onclick = () => {
+                window.abrirChatUnico(nome, foto);
+                window.parent.mostrarChatApenasSeClicar(nome);
+            };
+            novoCard.className = "flex items-center gap-4 p-4 hover:bg-slate-800/40 cursor-pointer border-b border-slate-800 transition";
+            novoCard.innerHTML = `<img src="${foto}" class="w-14 h-14 rounded-full object-cover"><div class="flex-1 min-w-0"><h4 class="font-bold text-white">${nome}</h4><p id="${idCard}" class="text-xs text-slate-400 truncate">Conversa iniciada</p></div>`;
+            container.prepend(novoCard);
+        }
+    }
+
+    function renderizarMensagem(conteudo, remetente, tipo = 'texto', expirada = false) {
+        const lista = document.getElementById('lista-mensagens-chat');
+        const div = document.createElement('div');
+        div.className = remetente === 'eu' ? "flex justify-end w-full" : "flex justify-start w-full";
+        let htmlConteudo = (tipo === 'texto') ? `<div class="bg-blue-600 text-white p-4 max-w-[80%] text-sm font-medium rounded-2xl rounded-tr-none shadow-lg">${conteudo}</div>` : ""; 
+        div.innerHTML = htmlConteudo;
+        lista.appendChild(div);
+        lista.scrollTop = lista.scrollHeight;
+    }
+
+    function salvarMensagem(id, t, r, tipo = 'texto') {
+        const k = `hist_${id}`;
+        const h = JSON.parse(localStorage.getItem(k) || '[]');
+        h.push({ remetente: r, texto: t, tipo: tipo, expirada: false });
+        localStorage.setItem(k, JSON.stringify(h));
+        const contatos = JSON.parse(localStorage.getItem('contatos_ativos') || '{}');
+        contatos[id] = fotoAtiva;
+        localStorage.setItem('contatos_ativos', JSON.stringify(contatos));
+    }
+
+    function carregarHistorico(id) {
+        const h = JSON.parse(localStorage.getItem(`hist_${id}`) || '[]');
+        h.forEach(m => renderizarMensagem(m.texto, m.remetente, m.tipo || 'texto', m.expirada || false));
+    }
+
+    function atualizarUltimaMensagemLista(id, t) {
+        const el = document.getElementById(`msg-lista-${id}`);
+        if (el) el.innerText = t;
+    }
+
+    window.onload = function() {
+        const contatos = JSON.parse(localStorage.getItem('contatos_ativos') || '{}');
+        for (let nome in contatos) {
+            verificarCriarCardLista(nome, contatos[nome]);
+        }
+    };
+</script>
+
+<style>
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+</style>

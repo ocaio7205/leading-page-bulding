@@ -1,0 +1,117 @@
+<div class="fade-in h-screen max-w-2xl mx-auto flex flex-col justify-center px-4 py-6">
+    
+    <div class="mb-6 flex justify-between items-end px-2">
+        <div>
+            <h2 class="text-4xl font-[900] text-slate-800 tracking-tighter dark:text-white">Explorar</h2>
+            <div class="flex items-center gap-2 mt-1">
+                <span class="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></span>
+                <p class="text-[11px] text-slate-400 font-extrabold uppercase tracking-[0.2em]">Novas conexões hoje</p>
+            </div>
+        </div>
+        <button class="w-12 h-12 rounded-2xl bg-white shadow-sm border border-slate-100 flex items-center justify-center text-slate-500 hover:text-blue-500 transition-all dark:bg-slate-800 dark:border-slate-700">
+            <i class="fa-solid fa-sliders text-lg"></i>
+        </button>
+    </div>
+
+    <div id="profile-card" class="relative w-full h-[70vh] rounded-[3.5rem] overflow-hidden shadow-[0_35px_60px_-15px_rgba(0,0,0,0.5)] transition-all duration-500 bg-black">
+        
+        <img id="profile-img" src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=800" 
+             class="w-full h-full object-cover transition duration-1000 group-hover:scale-105"
+             alt="Foto de Perfil">
+
+        <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent flex flex-col justify-end p-8 lg:p-12">
+            
+            <div class="mb-32 transform transition-all duration-500">
+                <div class="flex items-center gap-3 mb-4">
+                    <h3 id="profile-name" class="text-4xl lg:text-5xl font-black text-white tracking-tight">Marina, 23</h3>
+                    <div id="profile-tag" class="bg-blue-500/30 backdrop-blur-md border border-white/20 text-white text-[10px] font-black px-4 py-1.5 rounded-full uppercase tracking-widest">
+                        Novo Perfil
+                    </div>
+                </div>
+                
+                <div class="flex flex-wrap gap-3 text-white/90 mb-6">
+                    <div class="flex items-center gap-2 bg-black/20 backdrop-blur-lg px-4 py-2 rounded-xl border border-white/10">
+                        <i class="fa-solid fa-location-dot text-blue-400 text-xs"></i>
+                        <span id="profile-dist" class="font-bold text-xs tracking-wide">A 2km de você</span>
+                    </div>
+                    <div class="flex items-center gap-2 bg-black/20 backdrop-blur-lg px-4 py-2 rounded-xl border border-white/10">
+                        <i class="fa-solid fa-graduation-cap text-purple-400 text-xs"></i>
+                        <span id="profile-job" class="font-bold text-xs tracking-wide">Design UI/UX</span>
+                    </div>
+                </div>
+
+                <p id="profile-bio" class="text-white/80 text-lg leading-relaxed max-w-md font-medium">
+                    "Apaixonada por fotografia e trilhas. Procuro alguém para dividir um café." ✨
+                </p>
+            </div>
+        </div>
+
+        <div class="absolute bottom-10 left-0 right-0 flex justify-center items-center gap-3 lg:gap-4 z-20 px-4">
+            
+            <button onclick="nextProfile('dislike')" class="w-14 h-14 bg-white/10 backdrop-blur-2xl border border-white/20 rounded-full flex items-center justify-center text-white text-xl hover:bg-red-500 hover:scale-110 active:scale-90 transition-all shadow-2xl">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <button onclick="parent.openPremium('Mandar Mensagem')" class="w-14 h-14 bg-white/10 backdrop-blur-2xl border border-white/20 rounded-full flex items-center justify-center text-emerald-400 text-xl hover:bg-emerald-500 hover:text-white hover:scale-110 active:scale-90 transition-all shadow-2xl">
+                <i class="fa-solid fa-comment-dots"></i>
+            </button>
+
+            <button onclick="parent.triggerMatch(); nextProfile('like')" 
+                    class="w-24 h-24 bg-white rounded-full flex flex-col items-center justify-center shadow-xl hover:scale-110 active:scale-90 transition-all group relative">
+                <div class="w-12 h-12 flex items-center justify-center z-10 transition-transform group-hover:rotate-12">
+                    <svg viewBox="0 0 24 24" class="w-full h-full">
+                        <path d="M18 7C16.2 7 14.5 8.5 12 11C9.5 8.5 7.8 7 6 7C3.5 7 2 9 2 12C2 15 3.5 17 6 17C7.8 17 9.5 15.5 12 13C14.5 15.5 16.2 17 18 17C20.5 17 22 15 22 12C22 9 20.5 7 18 7Z" stroke="#3b82f6" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <span class="text-[9px] font-black uppercase text-blue-500">Connect</span>
+            </button>
+
+            <button onclick="parent.openPremium('Super Like')" class="w-14 h-14 bg-white/10 backdrop-blur-2xl border border-white/20 rounded-full flex items-center justify-center text-blue-400 text-xl hover:bg-blue-400 hover:text-white hover:scale-110 active:scale-90 transition-all shadow-2xl">
+                <i class="fa-solid fa-star"></i>
+            </button>
+
+            <button onclick="parent.openProfileSheet()" class="w-14 h-14 bg-white/10 backdrop-blur-2xl border border-white/20 rounded-full flex flex-col items-center justify-center text-white/80 hover:bg-white/20 transition-all active:scale-90">
+                <i class="fa-solid fa-chevron-up text-lg animate-bounce"></i>
+                <span class="text-[7px] font-black uppercase tracking-tighter mt-0.5">Perfil</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // LISTA DE PERFIS (Isso aqui será substituído pelo seu Fetch do Banco de Dados)
+    const profiles = [
+        { name: "Duda, 20", img: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=800", dist: "A 2km de você", job: "Design UI/UX", bio: "Apaixonada por fotografia e trilhas.", tag: "Novo Perfil" },
+        { name: "Caio, 18", img: "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=800", dist: "A 5km de você", job: "Arquitetura", bio: "Amo viajar e conhecer novos restaurantes.", tag: "Ativa agora" },
+        { name: "Beatriz, 24", img: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=800", dist: "A 3km de você", job: "Marketing Digital", bio: "Fã de música ao vivo e festivais.", tag: "Popular" }
+    ];
+
+    let currentIdx = 0;
+
+    function nextProfile(action) {
+        const card = document.getElementById('profile-card');
+        card.style.transform = action === 'dislike' ? 'translateX(-150%) rotate(-20deg)' : 'translateX(150%) rotate(20deg)';
+        card.style.opacity = '0';
+
+        setTimeout(() => {
+            currentIdx = (currentIdx + 1) % profiles.length;
+            const p = profiles[currentIdx];
+            
+            document.getElementById('profile-img').src = p.img;
+            document.getElementById('profile-name').innerText = p.name;
+            document.getElementById('profile-dist').innerText = p.dist;
+            document.getElementById('profile-job').innerText = p.job;
+            document.getElementById('profile-bio').innerText = p.bio;
+            document.getElementById('profile-tag').innerText = p.tag;
+
+            card.style.transition = 'none';
+            card.style.transform = 'translateX(0) scale(0.95)';
+            
+            setTimeout(() => {
+                card.style.transition = 'all 0.5s cubic-bezier(0.23, 1, 0.32, 1)';
+                card.style.transform = 'translateX(0) scale(1)';
+                card.style.opacity = '1';
+            }, 50);
+        }, 400);
+    }
+</script>
